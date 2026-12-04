@@ -51,17 +51,14 @@ public class maincontrol extends LinearOpMode {
     private DcMotor backLeftDrive = null;
     private DcMotor frontRightDrive = null;
     private DcMotor backRightDrive = null;
-    private DcMotorEx shooter = null;
-    private DcMotorEx shooterTwo = null;
-    private DcMotor shooterIntake = null;
-    private Servo collectorOne = null;
-    private Servo collectorTwo = null;
-    private Servo defensiveArm = null;
-    private Servo defensiveArmTwo = null;
+    private DcMotor collectorOne = null;
+    private Servo gate = null;
+    private DcMotorEx defensiveArm = null;
+    private DcMotorEx lift = null;
     private Follower follower;
     private int turnOnShooter = -1;
-    private int turnOnIntake = -1;
     private int turnOnCollector = -1;
+    private int liftPosition = -1;
     private int motorPower = 0;
 
     public int convertRpm(int rpm) {
@@ -78,13 +75,11 @@ public class maincontrol extends LinearOpMode {
         backLeftDrive = hardwareMap.get(DcMotor.class, "backLeft");
         frontRightDrive = hardwareMap.get(DcMotor.class, "frontRight");
         backRightDrive = hardwareMap.get(DcMotor.class, "backRight");
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooterTwo = hardwareMap.get(DcMotorEx.class, "shooter2");
-        shooterIntake = hardwareMap.get(DcMotor.class, "shooterIntake");
-        collectorOne = hardwareMap.get(Servo.class, "collector1");
-        collectorTwo = hardwareMap.get(Servo.class, "collector2");
-        defensiveArm = hardwareMap.get(Servo.class, "defenseArm");
-        defensiveArmTwo = hardwareMap.get(Servo.class, "defenseArm2");
+        collectorOne = hardwareMap.get(DcMotor.class, "collector1");
+        defensiveArm = hardwareMap.get(DcMotorEx.class, "defenseArm");
+        gate = hardwareMap.get(Servo.class, "gate");
+        lift = hardwareMap.get(DcMotorEx.class, "lift");
+
         follower = Constants.create(hardwareMap);
 
 
@@ -103,12 +98,9 @@ public class maincontrol extends LinearOpMode {
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
-        shooter.setDirection(DcMotor.Direction.FORWARD);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterTwo.setDirection(DcMotor.Direction.REVERSE);
-        shooterTwo.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        collectorOne.setDirection(Servo.Direction.FORWARD);
-        collectorTwo.setDirection(Servo.Direction.FORWARD);
+        collectorOne.setDirection(DcMotor.Direction.FORWARD);
+        defensiveArm.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
+        lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -152,44 +144,19 @@ public class maincontrol extends LinearOpMode {
             }
             switch (turnOnCollector) {
                 case -1:
-                    collectorOne.setPosition(0.5);
-                    collectorTwo.setPosition(0.5);
+                    collectorOne.setPower(-1);
                     break;
                 case 0:
-                    collectorOne.setPosition(0);
-                    collectorTwo.setPosition(0);
-                    shooterIntake.setPower(-1);
+                    collectorOne.setPower(0);
                     break;
                 case 1:
-                    collectorOne.setPosition(1);
-                    collectorTwo.setPosition(1);
+                    collectorOne.setPower(1);
                     break;
             }
             if (gamepad1.right_trigger_pressed) {
                 turnOnCollector = 0;
             } else if (gamepad1.rightTriggerWasReleased()) {
                 turnOnCollector = -1;
-            }
-
-            //shooter
-            if (gamepad1.bWasPressed()) {
-                turnOnShooter *= -1;
-            }
-            switch (turnOnShooter) {
-                case -1:
-                    shooter.setVelocity(0);
-                    shooterTwo.setVelocity(0);
-                    break;
-                case 1:
-                    shooter.setVelocity(convertRpm(motorPower));
-                    shooterTwo.setVelocity(convertRpm(motorPower));
-                    break;
-            }
-
-            if (gamepad1.dpadDownWasPressed()) {
-                motorPower -= 100;
-            } else if (gamepad1.dpadUpWasPressed()) {
-                motorPower += 100;
             }
 
             if (motorPower < 0) {
@@ -199,22 +166,28 @@ public class maincontrol extends LinearOpMode {
             }
 
             if (gamepad1.dpad_right) {
-                defensiveArm.setPosition(0.65);
-                defensiveArmTwo.setPosition(0.35);
+                //change this later when testing
+                defensiveArm.setTargetPosition(1);
             } else {
-                defensiveArm.setPosition(1);
-                defensiveArmTwo.setPosition(0);
+                defensiveArm.setTargetPosition(0);
             }
 
-            if (gamepad1.xWasPressed()) {
-                turnOnIntake *= -1;
+            if (gamepad1.x) {
+                gate.setPosition(1);
+            } else {
+                gate.setPosition(0);
             }
-            switch (turnOnIntake) {
+
+            if (gamepad1.bWasPressed()) {
+                liftPosition *= -1;
+            }
+
+            switch (liftPosition) {
                 case -1:
-                    shooterIntake.setPower(0);
+                    lift.setTargetPosition(0);
                     break;
                 case 1:
-                    shooterIntake.setPower(1);
+                    lift.setTargetPosition(1);
                     break;
             }
 

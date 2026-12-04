@@ -50,13 +50,8 @@ public class autoMovement extends LinearOpMode {
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                instant(() -> {
-                    shooter.setVelocity(convertRpm(3100));
-                    shooterTwo.setVelocity(convertRpm(3100));
-                }),
                 waitMs(1000),
                 follow(follower, path1()),
-                instant(() -> shooterIntake.setPower(1)),
                 waitMs(5000),
                 follow(follower, path2()),
                 deadline(
