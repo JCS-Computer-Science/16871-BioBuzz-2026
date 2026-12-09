@@ -61,6 +61,8 @@ public class maincontrol extends LinearOpMode {
     private int liftPosition = -1;
     private int motorPower = 0;
 
+    private int wallUp = -1;
+
     public int convertRpm(int rpm) {
         int conversion;
         conversion = (rpm * 28) / 60;
@@ -83,7 +85,7 @@ public class maincontrol extends LinearOpMode {
         follower = Constants.create(hardwareMap);
 
 
-        /* WARNING! NEW CHANGES HAVE NOT BEEN TESTED. */
+        /* !!! WARNING, NEW CHANGES HAVE NOT BEEN TESTED !!! */
 
 
         frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
@@ -159,9 +161,14 @@ public class maincontrol extends LinearOpMode {
 
             if (gamepad1.dpad_right) {
                 //change this later when testing
-                defensiveArm.setTargetPosition(1);
-            } else {
-                defensiveArm.setTargetPosition(0);
+                wallUp *= -1;
+            }
+
+            switch (wallUp) {
+                case -1:
+                    defensiveArm.setTargetPosition(1);
+                case 1:
+                    defensiveArm.setTargetPosition(0);
             }
 
             if (gamepad1.x) {
@@ -170,7 +177,7 @@ public class maincontrol extends LinearOpMode {
                 gate.setPosition(0);
             }
 
-            if (gamepad1.bWasPressed()) {
+            if (gamepad1.bWasPressed() && wallUp == 1) {
                 liftPosition *= -1;
             }
 
