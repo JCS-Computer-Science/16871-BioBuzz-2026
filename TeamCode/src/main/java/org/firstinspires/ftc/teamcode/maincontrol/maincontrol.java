@@ -93,8 +93,7 @@ public class maincontrol extends LinearOpMode {
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
         backRightDrive.setDirection(DcMotor.Direction.FORWARD);
         collectorOne.setDirection(DcMotor.Direction.FORWARD);
-        defensiveArm.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
-        lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+
 
         // Wait for the game to start (driver presses START)
         telemetry.addData("Status", "Initialized");
@@ -167,12 +166,16 @@ public class maincontrol extends LinearOpMode {
             switch (wallUp) {
                 case -1:
                     defensiveArm.setTargetPosition(1);
+                    defensiveArm.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
+                    break;
                 case 1:
                     defensiveArm.setTargetPosition(0);
+                    defensiveArm.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
+                    break;
             }
 
             if (gamepad1.x) {
-                gate.setPosition(1);
+                gate.setPosition(-0.1);
             } else {
                 gate.setPosition(0);
             }
@@ -184,9 +187,11 @@ public class maincontrol extends LinearOpMode {
             switch (liftPosition) {
                 case -1:
                     lift.setTargetPosition(0);
+                    lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                     break;
                 case 1:
                     lift.setTargetPosition(1);
+                    lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);
                     break;
             }
 
