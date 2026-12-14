@@ -95,8 +95,10 @@ public class maincontrol extends LinearOpMode {
         collectorOne.setDirection(DcMotor.Direction.REVERSE);
 
         defensiveArm.setTargetPosition(0);
+
+        defensiveArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         defensiveArm.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
-        defensiveArm.setPower(0.5);
+        defensiveArm.setPower(0.4);
         lift.setTargetPosition(0);
         lift.setMode(DcMotor.RunMode.RUN_TO_POSITION);
         lift.setPower(0.5);
@@ -172,11 +174,12 @@ public class maincontrol extends LinearOpMode {
                     defensiveArm.setTargetPosition(-3);
                     break;
                 case 1:
-                    defensiveArm.setTargetPosition(-150);
+                    defensiveArm.setTargetPosition(-142);
                     break;
             }
 
             if (gamepad1.x) {
+
                 gate.setPosition(1);
             } else {
                 gate.setPosition(0);
@@ -211,7 +214,7 @@ public class maincontrol extends LinearOpMode {
             telemetry.addData("pinpoint Y",follower.pose().y());
             telemetry.addData("motor power", motorPower);
             telemetry.addData("dpadRight", gamepad1.dpad_right);
-            telemetry.addData("blocker ticks", lift.getCurrentPosition());
+            telemetry.addData("blocker ticks", defensiveArm.getCurrentPosition());
             telemetry.update();
 
             follower.update(); 
