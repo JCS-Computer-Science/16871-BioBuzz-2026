@@ -29,36 +29,16 @@ public class autoMovement extends LinearOpMode {
 
     private Follower follower;
     private final PoseFactory poseFactory = PoseFactory.degrees();
-    private final Pose start = poseFactory.of(58.6833, 7.1056, -90);
-    private final Pose path1 = poseFactory.of(58.68, 12.21, -90);
-    private final Pose point2 = poseFactory.of(28.049, 43.5338, 167.1451);
-    private final Pose point3Start = poseFactory.of(28.049, 43.5338, 0);
-    private final Pose point3 = poseFactory.of(12.69, 90.76, 0);
-
-    private DcMotorEx shooter = null;
-    private DcMotorEx shooterTwo = null;
-    private DcMotor shooterIntake = null;
-    Command shootBalls = Command.build();
-
-    public int convertRpm(int rpm) {
-        int conversion;
-        conversion = (rpm * 28) / 60;
-        return conversion;
-    }
-
+    private final Pose start = poseFactory.of(35.0037, 133.2042, -90);
+    private final Pose point1 = poseFactory.of(13.8419, 132.9193, -90);
+    private final Pose point2Start = poseFactory.of(13.8419, 132.9193, -90);
+    private final Pose point2 = poseFactory.of(12.1286, 110.5048, -90);
 
     // Autonomous routine
     public Command autoRoutine() {
         return sequential(
-                waitMs(1000),
                 follow(follower, path1()),
-                waitMs(5000),
-                follow(follower, path2()),
-                deadline(
-                        waitMs(3600),
-                        follow(follower, path3())
-                )
-
+                follow(follower, path2())
         );
     }
 
@@ -68,14 +48,6 @@ public class autoMovement extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
-        shooter = hardwareMap.get(DcMotorEx.class, "shooter");
-        shooterTwo = hardwareMap.get(DcMotorEx.class, "shooter2");
-        shooterIntake = hardwareMap.get(DcMotor.class, "shooterIntake");
-
-        shooter.setDirection(DcMotor.Direction.FORWARD);
-        shooter.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        shooterTwo.setDirection(DcMotor.Direction.REVERSE);
-        shooterTwo.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         waitForStart();
         schedule(autoRoutine());
@@ -98,14 +70,10 @@ public class autoMovement extends LinearOpMode {
     }
 
     public Path path1() {
-        return Paths.line(start, path1).linear(start, path1);
+        return Paths.line(start, point1).linear(start, point1);
     }
 
     public Path path2() {
-        return Paths.line(path1, point2).tangent();
-    }
-
-    public Path path3() {
-        return Paths.line(point3Start, point3).linear(point3Start, point3);
+        return Paths.line(point2Start, point2).linear(point2Start, point2);
     }
 }

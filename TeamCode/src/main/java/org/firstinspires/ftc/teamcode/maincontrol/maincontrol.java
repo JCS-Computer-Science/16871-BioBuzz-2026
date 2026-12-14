@@ -59,15 +59,9 @@ public class maincontrol extends LinearOpMode {
     private int turnOnShooter = -1;
     private int turnOnCollector = -1;
     private int liftPosition = -1;
-    private int motorPower = 0;
 
     private int wallUp = -1;
 
-    public int convertRpm(int rpm) {
-        int conversion;
-        conversion = (rpm * 28) / 60;
-        return conversion;
-    }
 
     @Override
     public void runOpMode() {
@@ -159,11 +153,6 @@ public class maincontrol extends LinearOpMode {
                 turnOnCollector = -1;
             }
 
-            if (motorPower < 0) {
-                motorPower = 0;
-            } else if (motorPower > 6000) {
-                motorPower = 6000;
-            }
 
             if (gamepad1.dpadRightWasPressed()) {
                 wallUp *= -1;
@@ -212,7 +201,6 @@ public class maincontrol extends LinearOpMode {
             telemetry.addData("Collectors are on?", turnOnCollector);
             telemetry.addData("pinpoint X",follower.pose().x());
             telemetry.addData("pinpoint Y",follower.pose().y());
-            telemetry.addData("motor power", motorPower);
             telemetry.addData("dpadRight", gamepad1.dpad_right);
             telemetry.addData("blocker ticks", defensiveArm.getCurrentPosition());
             telemetry.update();
