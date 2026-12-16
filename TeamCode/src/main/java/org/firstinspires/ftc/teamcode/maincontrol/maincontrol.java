@@ -30,16 +30,16 @@
 package org.firstinspires.ftc.teamcode.maincontrol;
 
 import com.pedropathing.follower.Follower;
-import com.qualcomm.hardware.gobilda.GoBildaPinpointDriver;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
+import com.pedropathing.drivetrain.DrivePowers;
+import com.pedropathing.follower.ManualDrive;
 
 
 @TeleOp(name="Main control", group="Linear OpMode")
@@ -56,7 +56,7 @@ public class maincontrol extends LinearOpMode {
     private DcMotorEx defensiveArm = null;
     private DcMotorEx lift = null;
     private Follower follower;
-    private int turnOnShooter = -1;
+    private int fieldCentric = -1;
     private int turnOnCollector = -1;
     private int liftPosition = -1;
 
@@ -89,7 +89,6 @@ public class maincontrol extends LinearOpMode {
         collectorOne.setDirection(DcMotor.Direction.REVERSE);
 
         defensiveArm.setTargetPosition(0);
-
         defensiveArm.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         defensiveArm.setMode(DcMotorEx.RunMode.RUN_TO_POSITION);
         defensiveArm.setPower(0.4);
@@ -105,32 +104,29 @@ public class maincontrol extends LinearOpMode {
 
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
-            double max;
+            double forward = -gamepad1.left_stick_y;
+            double lateral = gamepad1.left_stick_x;
+            double turn = gamepad1.right_stick_x;
 
-            // POV Mode uses left joystick to go forward & strafe, and right joystick to rotate.
-            double axial   = -gamepad1.left_stick_y;  // Note: pushing stick forward gives negative value. wait  is this because the stick is still inverted??
-            double lateral =  gamepad1.left_stick_x;
-            double yaw     =  -gamepad1.right_stick_x;
-
-            // Combine the joystick requests for each axis-motion to determine each wheel's power.
-            // Set up a variable for each drive wheel to save the power level for telemetry.
-            double frontLeftPower  = axial + lateral + yaw;
-            double frontRightPower = axial - lateral - yaw;
-            double backLeftPower   = axial - lateral + yaw;
-            double backRightPower  = axial + lateral - yaw;
-
-            // Normalize the values so no wheel power exceeds 100%
-            // This ensures that the robot maintains the desired motion.
-            max = Math.max(Math.abs(frontLeftPower), Math.abs(frontRightPower));
-            max = Math.max(max, Math.abs(backLeftPower));
-            max = Math.max(max, Math.abs(backRightPower));
-
-            if (max > 1.0) {
-                frontLeftPower  /= max;
-                frontRightPower /= max;
-                backLeftPower   /= max;
-                backRightPower  /= max;
+            if (gamepad1.yWasPressed()) {
+                fieldCentric *= -1;
             }
+
+            switch (fieldCentric) {
+                case -1:
+                    follower.manual(forward, lateral, turn);
+                    follower.update();
+                case 1:
+                    DrivePowers powers = ManualDrive.fieldCentric(
+                            -gamepad1.left_stick_y,
+                            gamepad1.left_stick_x,
+                            gamepad1.right_stick_x,
+                            follower.pose().heading()
+                    );
+                    follower.manual(powers);
+                    follower.update();
+            }
+
 
             //collectors
             if (gamepad1.aWasPressed()) {
@@ -160,16 +156,16 @@ public class maincontrol extends LinearOpMode {
 
             switch (wallUp) {
                 case -1:
-                    defensiveArm.setTargetPosition(-3);
+                    defensiveArm.setTargetPosition(-30);
                     break;
                 case 1:
-                    defensiveArm.setTargetPosition(-142);
+                    defensiveArm.setTargetPosition(-650);
                     break;
             }
 
             if (gamepad1.x) {
 
-                gate.setPosition(1);
+                gate.setPosition(0.6);
             } else {
                 gate.setPosition(0);
             }
@@ -187,17 +183,9 @@ public class maincontrol extends LinearOpMode {
                     break;
             }
 
-            // Send calculated power to wheels
-            frontLeftDrive.setPower(frontLeftPower);
-            frontRightDrive.setPower(frontRightPower);
-            backLeftDrive.setPower(backLeftPower);
-            backRightDrive.setPower(backRightPower);
 
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
-            telemetry.addData("Front left/Right", "%4.2f, %4.2f", frontLeftPower, frontRightPower);
-            telemetry.addData("Back  left/Right", "%4.2f, %4.2f", backLeftPower, backRightPower);
-            telemetry.addData("Shooter is on?", turnOnShooter);
             telemetry.addData("Collectors are on?", turnOnCollector);
             telemetry.addData("pinpoint X",follower.pose().x());
             telemetry.addData("pinpoint Y",follower.pose().y());
@@ -207,4 +195,6 @@ public class maincontrol extends LinearOpMode {
 
             follower.update(); 
         }
-    }}
+
+    }
+}
