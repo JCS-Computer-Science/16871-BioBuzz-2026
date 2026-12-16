@@ -165,7 +165,7 @@ public class maincontrol extends LinearOpMode {
 
             if (gamepad1.x) {
 
-                gate.setPosition(0.6);
+                gate.setPosition(0.4);
             } else {
                 gate.setPosition(0);
             }
