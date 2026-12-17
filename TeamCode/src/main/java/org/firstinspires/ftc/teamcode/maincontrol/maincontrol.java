@@ -34,6 +34,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DigitalChannel;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -55,6 +56,7 @@ public class maincontrol extends LinearOpMode {
     private Servo gate = null;
     private DcMotorEx defensiveArm = null;
     private DcMotorEx lift = null;
+    private DigitalChannel resetLiftButton = null;
     private Follower follower;
     private int fieldCentric = -1;
     private int turnOnCollector = -1;
@@ -75,6 +77,7 @@ public class maincontrol extends LinearOpMode {
         defensiveArm = hardwareMap.get(DcMotorEx.class, "defenseArm");
         gate = hardwareMap.get(Servo.class, "gate");
         lift = hardwareMap.get(DcMotorEx.class, "lift");
+        resetLiftButton = hardwareMap.get(DigitalChannel.class, "reset button");
 
         follower = Constants.create(hardwareMap);
 
@@ -105,7 +108,7 @@ public class maincontrol extends LinearOpMode {
         // run until the end of the match (driver presses STOP)
         while (opModeIsActive()) {
             double forward = -gamepad1.left_stick_y;
-            double lateral = gamepad1.left_stick_x;
+            double lateral = -gamepad1.left_stick_x;
             double turn = gamepad1.right_stick_x;
 
             if (gamepad1.yWasPressed()) {
@@ -119,7 +122,7 @@ public class maincontrol extends LinearOpMode {
                 case 1:
                     DrivePowers powers = ManualDrive.fieldCentric(
                             -gamepad1.left_stick_y,
-                            gamepad1.left_stick_x,
+                            -gamepad1.left_stick_x,
                             gamepad1.right_stick_x,
                             follower.pose().heading()
                     );
@@ -150,6 +153,7 @@ public class maincontrol extends LinearOpMode {
             }
 
 
+            //defense wall
             if (gamepad1.dpadRightWasPressed()) {
                 wallUp *= -1;
             }
@@ -163,8 +167,8 @@ public class maincontrol extends LinearOpMode {
                     break;
             }
 
+            //gate
             if (gamepad1.x) {
-
                 gate.setPosition(0.4);
             } else {
                 gate.setPosition(0);
@@ -174,6 +178,7 @@ public class maincontrol extends LinearOpMode {
                 liftPosition *= -1;
             }
 
+            //lift
             switch (liftPosition) {
                 case -1:
                     lift.setTargetPosition(0);
@@ -181,6 +186,14 @@ public class maincontrol extends LinearOpMode {
                 case 1:
                     lift.setTargetPosition(-3793);
                     break;
+            }
+
+            if (!resetLiftButton.getState()) {
+                lift.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
+            }
+
+            if (gamepad1.aWasPressed()) {
+                lift.setTargetPosition(100);
             }
 
 
