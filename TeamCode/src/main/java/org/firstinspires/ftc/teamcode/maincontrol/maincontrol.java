@@ -82,9 +82,6 @@ public class maincontrol extends LinearOpMode {
         follower = Constants.create(hardwareMap);
 
 
-        /* !!! WARNING, NEW CHANGES HAVE NOT BEEN TESTED !!! */
-
-
         frontLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         backLeftDrive.setDirection(DcMotor.Direction.REVERSE);
         frontRightDrive.setDirection(DcMotor.Direction.FORWARD);
@@ -119,6 +116,7 @@ public class maincontrol extends LinearOpMode {
                 case -1:
                     follower.manual(forward, lateral, turn);
                     follower.update();
+                    break;
                 case 1:
                     DrivePowers powers = ManualDrive.fieldCentric(
                             -gamepad1.left_stick_y,
@@ -128,6 +126,7 @@ public class maincontrol extends LinearOpMode {
                     );
                     follower.manual(powers);
                     follower.update();
+                    break;
             }
 
 
@@ -204,6 +203,8 @@ public class maincontrol extends LinearOpMode {
             telemetry.addData("pinpoint Y",follower.pose().y());
             telemetry.addData("dpadRight", gamepad1.dpad_right);
             telemetry.addData("blocker ticks", defensiveArm.getCurrentPosition());
+            telemetry.addData("field centric: ", fieldCentric);
+            telemetry.addData("reset button: ", resetLiftButton.getState());
             telemetry.update();
 
             follower.update(); 
